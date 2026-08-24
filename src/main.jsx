@@ -5,6 +5,7 @@ import App from './App.jsx'
 import CegPage from './CegPage.jsx' // Importando sua página nova
 import './index.css'
 import AlbumWishlistPage from './AlbumWishlistPage';
+import ReservaPage from './ReservaPage.jsx';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -13,6 +14,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/" element={<App />} />
         <Route path="/cegs" element={<CegPage />} />
         <Route path="/album-wishlist" element={<AlbumWishlistPage />} />
+        <Route path="/reserva" element={<ReservaPage />} />
       </Routes>
     </BrowserRouter>
   </React.StrictMode>,

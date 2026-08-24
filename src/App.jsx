@@ -388,6 +388,7 @@ export default function KpopCollection() {
   };
 
   const filteredCards = cards
+    .filter(card => card.status === currentTab)
     .filter(card => (selectedGroup ? card.group === selectedGroup : true) && (selectedMember ? card.member === selectedMember : true))
     .sort((a, b) => Number(b.isFavorite) - Number(a.isFavorite));
 
@@ -533,7 +534,8 @@ export default function KpopCollection() {
               { id: 'on_the_way', label: 'OTW' },
               { id: 'owned', label: 'Owned' },
               { id: 'ceg', label: 'CEGs' },
-              { id: 'album_wishlist', label: 'Wishlist Álbuns' }
+              { id: 'album_wishlist', label: 'Wishlist Álbuns' },
+              { id: 'reserva', label: 'Reserva' }
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -571,6 +573,19 @@ export default function KpopCollection() {
                 className="bg-[#282828] text-white px-4 py-1.5 rounded-lg text-xs font-bold transition-colors hover:bg-black"
               >
                 ABRIR PÁGINA DE WISHLIST
+              </a>
+            </div>
+          )}
+
+          {/* BOTÃO PARA ABRIR PÁGINA SEPARADA DE RESERVAS */}
+          {currentTab === 'reserva' && (
+            <div className="flex justify-end mb-4">
+              <a
+                href="/reserva"
+                target="_blank"
+                className="bg-[#282828] text-white px-4 py-1.5 rounded-lg text-xs font-bold transition-colors hover:bg-black"
+              >
+                ABRIR PÁGINA DE RESERVAS
               </a>
             </div>
           )}
@@ -708,6 +723,7 @@ export default function KpopCollection() {
                   <option value="owned">Coleção (Owned)</option>
                   <option value="ceg">CEG</option>
                   <option value="album_wishlist">Wishlist Álbuns</option>
+                  <option value="reserva">Reserva</option>
                 </select>
                 <button onClick={handleMoveStatus} className="bg-blue-600 hover:bg-blue-700 text-white px-3 rounded transition-colors"><ArrowRight size={16} /></button>
               </div>
