@@ -5,7 +5,8 @@ import { ArrowLeft, ExternalLink, X, Save } from 'lucide-react';
 const STATUS_COLORS = {
   pendente: 'bg-amber-100 text-amber-700',
   reservado: 'bg-blue-100 text-blue-700',
-  pago: 'bg-green-100 text-green-700'
+  pago: 'bg-green-100 text-green-700',
+  vendido: 'bg-emerald-100 text-emerald-700'
 };
 
 export default function VendaPage() {
@@ -161,6 +162,7 @@ export default function VendaPage() {
                 <option value="pendente">Pendente</option>
                 <option value="reservado">Reservado</option>
                 <option value="pago">Pago</option>
+                <option value="vendido">Vendido</option>
               </select>
 
               <div className="col-span-2 bg-blue-50 p-2 rounded text-xs font-bold text-blue-600">Prazo</div>
