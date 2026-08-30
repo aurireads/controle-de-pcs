@@ -535,7 +535,8 @@ export default function KpopCollection() {
               { id: 'owned', label: 'Owned' },
               { id: 'ceg', label: 'CEGs' },
               { id: 'album_wishlist', label: 'Wishlist Álbuns' },
-              { id: 'reserva', label: 'Reserva' }
+              { id: 'reserva', label: 'Reserva' },
+              { id: 'venda', label: 'Venda' }
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -586,6 +587,19 @@ export default function KpopCollection() {
                 className="bg-[#282828] text-white px-4 py-1.5 rounded-lg text-xs font-bold transition-colors hover:bg-black"
               >
                 ABRIR PÁGINA DE RESERVAS
+              </a>
+            </div>
+          )}
+
+          {/* BOTÃO PARA ABRIR PÁGINA SEPARADA DE VENDAS */}
+          {currentTab === 'venda' && (
+            <div className="flex justify-end mb-4">
+              <a
+                href="/venda"
+                target="_blank"
+                className="bg-[#282828] text-white px-4 py-1.5 rounded-lg text-xs font-bold transition-colors hover:bg-black"
+              >
+                ABRIR PÁGINA DE VENDAS
               </a>
             </div>
           )}
@@ -724,6 +738,7 @@ export default function KpopCollection() {
                   <option value="ceg">CEG</option>
                   <option value="album_wishlist">Wishlist Álbuns</option>
                   <option value="reserva">Reserva</option>
+                  <option value="venda">Venda</option>
                 </select>
                 <button onClick={handleMoveStatus} className="bg-blue-600 hover:bg-blue-700 text-white px-3 rounded transition-colors"><ArrowRight size={16} /></button>
               </div>
