@@ -531,10 +531,11 @@ export default function KpopCollection() {
           <div className="flex justify-start space-x-6 mb-6 pb-2 overflow-x-auto whitespace-nowrap scrollbar-none">
             {[
               { id: 'wishlist', label: 'Wishlist' },
+              { id: 'album_wishlist', label: 'Wishlist Álbuns' },
+              { id: 'wishlist_non_pc', label: 'Wishlist Non Pc' },
               { id: 'on_the_way', label: 'OTW' },
               { id: 'owned', label: 'Owned' },
               { id: 'ceg', label: 'CEGs' },
-              { id: 'album_wishlist', label: 'Wishlist Álbuns' },
               { id: 'reserva', label: 'Reserva' },
               { id: 'venda', label: 'Venda' }
             ].map((tab) => (
@@ -733,10 +734,11 @@ export default function KpopCollection() {
                 <select value={moveToStatus} onChange={(e) => setMoveToStatus(e.target.value)} className="flex-1 border rounded p-1.5 text-sm bg-white">
                   <option value="">Mover para...</option>
                   <option value="wishlist">Wishlist</option>
+                  <option value="album_wishlist">Wishlist Álbuns</option>
+                  <option value="wishlist_non_pc">Wishlist Non Pc</option>
                   <option value="on_the_way">A Caminho (OTW)</option>
                   <option value="owned">Coleção (Owned)</option>
                   <option value="ceg">CEG</option>
-                  <option value="album_wishlist">Wishlist Álbuns</option>
                   <option value="reserva">Reserva</option>
                   <option value="venda">Venda</option>
                 </select>
