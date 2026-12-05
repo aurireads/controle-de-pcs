@@ -18,6 +18,7 @@ export default function KpopCollection() {
   const [selectedMember, setSelectedMember] = useState('');
   const [cards, setCards] = useState([]);
   const [groupsData, setGroupsData] = useState({});
+  const [childGroups, setChildGroups] = useState({});
   const [loading, setLoading] = useState(false);
 
   // Estado para controlar quais grupos estão abertos (dropdown) na barra lateral
@@ -108,13 +109,20 @@ export default function KpopCollection() {
   async function fetchGroups() {
     const { data: groups } = await supabase
       .from('groups')
-      .select('id, name, members(id, name)');
+      .select('id, name, parent_id, members(id, name)');
 
     const groupsObj = {};
+    const childrenObj = {};
+    const nameById = {};
+    groups?.forEach(g => { nameById[g.id] = g.name; });
     groups?.forEach(g => {
       groupsObj[g.name] = g.members.map(m => m.name);
+      if (g.parent_id && nameById[g.parent_id]) {
+        (childrenObj[nameById[g.parent_id]] ||= []).push(g.name);
+      }
     });
     setGroupsData(groupsObj);
+    setChildGroups(childrenObj);
   }
 
   async function fetchCollection() {
@@ -456,7 +464,10 @@ export default function KpopCollection() {
           <div className="space-y-1">
             {Object.keys(groupsData)
               .filter(group => group !== 'Geral' && group !== 'A Organizar')
+              .filter(group => !Object.values(childGroups).some(list => list.includes(group)))
+              .sort((a, b) => Number(!!childGroups[a]) - Number(!!childGroups[b]))
               .map((group) => {
+                const isParent = !!childGroups[group];
                 const isGroupOpen = !!openGroups[group];
                 const isGroupSelected = selectedGroup === group;
 
@@ -466,6 +477,7 @@ export default function KpopCollection() {
                     <button
                       onClick={() => {
                         toggleGroupDropdown(group);
+                        if (isParent) return;
                         setSelectedGroup(group);
                         setSelectedMember('');
                       }}
@@ -481,7 +493,54 @@ export default function KpopCollection() {
                     </button>
 
                     {/* Dropdown de Membros deste Grupo */}
-                    {isGroupOpen && (
+                    {isGroupOpen && isParent && (
+                      <div className="pl-6 pr-2 py-1 space-y-1 bg-[#413742] rounded-b-md border-l-2 border-purple-400 ml-3 mt-1">
+                        {childGroups[group].map(child => (
+                          <div key={child}>
+                            <button
+                              onClick={() => {
+                                toggleGroupDropdown(child);
+                                setSelectedGroup(child);
+                                setSelectedMember('');
+                              }}
+                              className={`w-full flex items-center gap-2 text-left text-xs p-1.5 rounded transition-colors ${selectedGroup === child
+                                  ? 'bg-[#5e5160] text-purple-200 font-bold'
+                                  : 'text-gray-300 hover:text-white hover:bg-[#4d414e]'
+                                }`}
+                            >
+                              {openGroups[child] ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+                              {child}
+                            </button>
+                            {openGroups[child] && (
+                              <div className="pl-5 py-1 space-y-1">
+                                <button
+                                  onClick={() => { setSelectedGroup(child); setSelectedMember(''); }}
+                                  className={`w-full text-left text-xs p-1.5 rounded transition-colors ${selectedGroup === child && !selectedMember
+                                      ? 'text-purple-300 font-bold'
+                                      : 'text-gray-300 hover:text-white'
+                                    }`}
+                                >
+                                  • Todos os membros
+                                </button>
+                                {groupsData[child]?.map(member => (
+                                  <button
+                                    key={member}
+                                    onClick={() => { setSelectedGroup(child); setSelectedMember(member); }}
+                                    className={`w-full text-left text-xs p-1.5 rounded transition-colors block ${selectedGroup === child && selectedMember === member
+                                        ? 'bg-[#5e5160] text-purple-200 font-bold'
+                                        : 'text-gray-300 hover:text-white hover:bg-[#4d414e]'
+                                      }`}
+                                  >
+                                    • {member}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {isGroupOpen && !isParent && (
                       <div className="pl-6 pr-2 py-1 space-y-1 bg-[#413742] rounded-b-md border-l-2 border-purple-400 ml-3 mt-1">
                         <button
                           onClick={() => setSelectedMember('')}
