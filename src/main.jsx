@@ -15,8 +15,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <Routes>
         <Route path="/" element={<App />} />
         <Route path="/cegs" element={<CegPage />} />
-        <Route path="/album-wishlist" element={<AlbumsPage />} />
+        <Route path="/album-wishlist" element={<AlbumsPage key="wishlist" status="wishlist" />} />
         <Route path="/album-wishlist/:albumId" element={<AlbumDetailPage />} />
+        <Route path="/albuns" element={<AlbumsPage key="owned" status="owned" />} />
+        <Route path="/albuns/:albumId" element={<AlbumDetailPage />} />
         <Route path="/reserva" element={<ReservaPage />} />
         <Route path="/venda" element={<VendaPage />} />
       </Routes>

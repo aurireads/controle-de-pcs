@@ -591,13 +591,25 @@ export default function KpopCollection() {
             {[
               { id: 'wishlist', label: 'Wishlist' },
               { id: 'album_wishlist', label: 'Wishlist Álbuns' },
+              { id: 'albuns', label: 'My Albuns', href: '/albuns' },
               { id: 'wishlist_non_pc', label: 'Wishlist Non Pc' },
               { id: 'on_the_way', label: 'OTW' },
               { id: 'owned', label: 'Owned' },
               { id: 'ceg', label: 'CEGs' },
               { id: 'reserva', label: 'Reserva' },
               { id: 'venda', label: 'Venda' }
-            ].map((tab) => (
+            ].map((tab) => tab.href ? (
+              // Abas com href abrem uma página separada, sem filtrar a coleção.
+              <a
+                key={tab.id}
+                href={tab.href}
+                target="_blank"
+                rel="noreferrer"
+                className="text-base font-semibold pb-2 transition-colors px-1 text-gray-400 border-transparent hover:text-gray-600"
+              >
+                {tab.label}
+              </a>
+            ) : (
               <button
                 key={tab.id}
                 onClick={() => setCurrentTab(tab.id)}

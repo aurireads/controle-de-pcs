@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from './supabase';
+import { ALBUM_LISTS } from './albumLists';
 import { ArrowLeft, Plus, X, Disc3 } from 'lucide-react';
 
 const EMPTY_FORM = { description: '', name: '', group_id: '', type: '', release_date: '' };
@@ -12,7 +13,8 @@ function safeFileName(name) {
     return name.replace(/[^\w.-]+/g, '_');
 }
 
-export default function AlbumsPage() {
+export default function AlbumsPage({ status = 'wishlist' }) {
+    const list = ALBUM_LISTS[status];
     const [albums, setAlbums] = useState([]);
     const [groups, setGroups] = useState([]);
     const [selectedGroup, setSelectedGroup] = useState('');
@@ -26,7 +28,8 @@ export default function AlbumsPage() {
     useEffect(() => {
         fetchGroups();
         fetchAlbums();
-    }, []);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [status]);
 
     async function fetchGroups() {
         const { data } = await supabase
@@ -45,6 +48,7 @@ export default function AlbumsPage() {
         const { data, error } = await supabase
             .from('albums')
             .select('*, groups(name), album_versions(count)')
+            .eq('status', status)
             .order('created_at', { ascending: false });
         if (error) {
             console.error('Erro ao buscar álbuns:', error);
@@ -81,6 +85,7 @@ export default function AlbumsPage() {
                 const cover_url = coverFile ? await upload(coverFile, 'album_cover') : null;
                 const { data, error } = await supabase.from('albums').insert([{
                     name: albumName,
+                    status,
                     group_id,
                     type: form.type.trim() || null,
                     release_date: form.release_date || null,
@@ -125,7 +130,7 @@ export default function AlbumsPage() {
                         <Link to="/" className="p-2 rounded-full hover:bg-white/10 text-gray-300">
                             <ArrowLeft size={20} />
                         </Link>
-                        <h1 className="text-2xl font-bold">Album Wishlist</h1>
+                        <h1 className="text-2xl font-bold">{list.title}</h1>
                     </div>
                     <div className="flex items-center gap-3">
                         <button
@@ -165,7 +170,7 @@ export default function AlbumsPage() {
                 ) : (
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                         {visibleAlbums.map(album => (
-                            <Link key={album.id} to={`/album-wishlist/${album.id}`} className="group">
+                            <Link key={album.id} to={`${list.path}/${album.id}`} className="group">
                                 <div className="aspect-square rounded-xl overflow-hidden bg-white/5 border border-white/10 group-hover:border-pink-400 transition-colors">
                                     {album.cover_url ? (
                                         <img src={album.cover_url} alt={album.name} className="w-full h-full object-cover" />

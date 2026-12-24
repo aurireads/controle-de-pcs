@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { supabase } from './supabase';
-import { ArrowLeft, Camera, Plus, Trash2, Music2, Calendar, Package, Disc3, X, Save, Image as ImageIcon } from 'lucide-react';
+import { ALBUM_LISTS } from './albumLists';
+import { ArrowLeft, Camera, Plus, Trash2, Music2, Calendar, Package, Disc3, X, Save, Image as ImageIcon, ArrowRightLeft } from 'lucide-react';
 
 function safeFileName(name) {
     return name.replace(/[^\w.-]+/g, '_');
@@ -65,7 +66,7 @@ export default function AlbumDetailPage() {
                 setMembers([]);
             }
 
-            let albumsQuery = supabase.from('albums').select('id, name').order('name');
+            let albumsQuery = supabase.from('albums').select('id, name').eq('status', albumData.status).order('name');
             albumsQuery = albumData.group_id
                 ? albumsQuery.eq('group_id', albumData.group_id)
                 : albumsQuery.is('group_id', null);
@@ -212,7 +213,15 @@ export default function AlbumDetailPage() {
         if (!window.confirm(`Remover o álbum "${album.name}" e todas as versões dele?`)) return;
         const { error } = await supabase.from('albums').delete().eq('id', album.id);
         if (error) return alert('Erro ao remover álbum: ' + error.message);
-        navigate('/album-wishlist');
+        navigate(ALBUM_LISTS[album.status].path);
+    }
+
+    async function handleMoveStatus() {
+        const target = album.status === 'owned' ? 'wishlist' : 'owned';
+        if (!window.confirm(`Mover "${album.name}" para ${ALBUM_LISTS[target].title}?`)) return;
+        const { error } = await supabase.from('albums').update({ status: target }).eq('id', album.id);
+        if (error) return alert('Erro ao mover álbum: ' + error.message);
+        navigate(`${ALBUM_LISTS[target].path}/${album.id}`);
     }
 
     if (loading) return <div className="min-h-screen bg-[#141414] text-gray-400 p-10">Carregando...</div>;
@@ -225,6 +234,7 @@ export default function AlbumDetailPage() {
         );
     }
 
+    const list = ALBUM_LISTS[album.status] || ALBUM_LISTS.wishlist;
     const groupName = album.groups?.name;
     const releaseText = album.release_date
         ? new Date(album.release_date + 'T00:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -275,8 +285,8 @@ export default function AlbumDetailPage() {
         <div className="min-h-screen bg-[#141414] text-gray-100 font-sans pb-16">
             <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-6">
                 <nav className="text-sm text-gray-400 flex items-center gap-2 mb-6">
-                    <Link to="/album-wishlist" className="flex items-center gap-1 hover:text-white">
-                        <ArrowLeft size={14} /> Álbuns
+                    <Link to={list.path} className="flex items-center gap-1 hover:text-white">
+                        <ArrowLeft size={14} /> {list.title}
                     </Link>
                     {groupName && <><span>/</span><span>{groupName}</span></>}
                     <span>/</span>
@@ -305,9 +315,14 @@ export default function AlbumDetailPage() {
                             {album.type && <span className="flex items-center gap-1.5"><Music2 size={16} className="text-pink-400" /> {album.type}</span>}
                             {releaseText && <span className="flex items-center gap-1.5"><Calendar size={16} className="text-pink-400" /> {releaseText}</span>}
                         </div>
-                        <button onClick={handleDeleteAlbum} className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-red-400">
-                            <Trash2 size={14} /> Remover álbum
-                        </button>
+                        <div className="flex flex-wrap gap-4">
+                            <button onClick={handleMoveStatus} className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-pink-300">
+                                <ArrowRightLeft size={14} /> {album.status === 'owned' ? 'Mover para Wishlist' : 'Já tenho (mover para Meus Álbuns)'}
+                            </button>
+                            <button onClick={handleDeleteAlbum} className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-red-400">
+                                <Trash2 size={14} /> Remover álbum
+                            </button>
+                        </div>
                     </div>
                 </div>
 
