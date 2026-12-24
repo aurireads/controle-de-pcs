@@ -4,7 +4,8 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import App from './App.jsx'
 import CegPage from './CegPage.jsx' // Importando sua página nova
 import './index.css'
-import AlbumWishlistPage from './AlbumWishlistPage';
+import AlbumsPage from './AlbumsPage.jsx';
+import AlbumDetailPage from './AlbumDetailPage.jsx';
 import ReservaPage from './ReservaPage.jsx';
 import VendaPage from './VendaPage.jsx';
 
@@ -14,7 +15,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <Routes>
         <Route path="/" element={<App />} />
         <Route path="/cegs" element={<CegPage />} />
-        <Route path="/album-wishlist" element={<AlbumWishlistPage />} />
+        <Route path="/album-wishlist" element={<AlbumsPage />} />
+        <Route path="/album-wishlist/:albumId" element={<AlbumDetailPage />} />
         <Route path="/reserva" element={<ReservaPage />} />
         <Route path="/venda" element={<VendaPage />} />
       </Routes>
